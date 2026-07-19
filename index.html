@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Monthly Savings Tracker</title>
+<style>
+  :root {
+    --bg: #0b1512;
+    --panel: #101d18;
+    --accent: #34d399;
+    --accent-soft: #34d39922;
+    --text: #eafaf2;
+    --muted: #7fa695;
+    --border: #1e3128;
+    --danger: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 15% -10%, #12261d, var(--bg) 60%);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 24px;
+  }
+  .card {
+    width: 100%;
+    max-width: 480px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 20px 60px -20px rgba(0,0,0,0.6);
+  }
+  .top { text-align: center; margin-bottom: 20px; }
+  .top .ar { font-size: 15px; color: var(--accent); margin-bottom: 4px; }
+  .top h1 { font-size: 21px; margin: 0 0 4px; }
+  .top .subtitle { font-size: 12.5px; color: var(--muted); }
+
+  /* AUTH SCREEN */
+  #authScreen { text-align: center; }
+  .signin-btn {
+    width: 100%;
+    padding: 12px;
+    background: var(--accent);
+    color: #06231a;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 12px;
+  }
+  .signin-btn:hover { filter: brightness(1.05); }
+  .error-box {
+    background: #f8717122;
+    border: 1px solid var(--danger);
+    color: var(--danger);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    margin-top: 14px;
+    display: none;
+  }
+
+  /* APP SCREEN */
+  #appScreen { display: none; }
+  .user-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .user-bar img { width: 26px; height: 26px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+  .signout-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .summary-box {
+    background: linear-gradient(135deg, var(--accent-soft), transparent);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 20px;
+  }
+  .summary-box .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .summary-box .value { font-size: 28px; font-weight: 700; color: var(--accent); margin: 4px 0 10px; }
+  .progress-track { width: 100%; height: 10px; background: #0e1a15; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 10px; transition: width 0.3s ease; }
+  .goal-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  .goal-row { display: flex; gap: 8px; margin-bottom: 20px; }
+  .goal-row input {
+    flex: 1;
+    padding: 9px 12px;
+    background: #0e1a15;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    font-size: 13px;
+  }
+  .goal-row button {
+    padding: 9px 14px;
+    background: #0e1a15;
+    border: 1px solid var(--border);
+    color: var(--accent);
+    border-radius: 9px;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .add-form { display: flex; gap: 8px; margin-bottom: 18px; }
+  .add-form input {
+    padding: 10px 12px;
+    background: #0e1a15;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    font-size: 14px;
+  }
+  .add-form input[type="number"] { flex: 1.2; }
+  .add-form input[type="text"] { flex: 1.6; }
+  .add-btn {
+    padding: 10px 16px;
+    background: var(--accent);
+    color: #06231a;
+    border: none;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .entries { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; }
+  .entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #0e1a15;
+    border: 1px solid var(--border);
+  }
+  .entry .info { display: flex; flex-direction: column; }
+  .entry .amount { font-size: 15px; font-weight: 700; color: var(--accent); }
+  .entry .meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .entry .delete-btn {
+    background: none;
+    border: none;
+    color: var(--danger);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 8px;
+  }
+  .empty-note { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 0; }
+
+  footer { margin-top: 20px; text-align: center; font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="top">
+      <div class="ar">الحمد لله</div>
+      <h1>💰 Monthly Savings Tracker</h1>
+      <div class="subtitle">Log what you save, remove anything, anytime</div>
+    </div>
+
+    <!-- AUTH SCREEN -->
+    <div id="authScreen">
+      <p style="font-size:13px; color:var(--muted);">Sign in to sync your savings across your devices.</p>
+      <button class="signin-btn" id="signInBtn">Sign in with Google</button>
+      <div class="error-box" id="errorBox"></div>
+    </div>
+
+    <!-- APP SCREEN -->
+    <div id="appScreen">
+      <div class="user-bar">
+        <span><img id="userPhoto" src="" alt="" /><span id="userName"></span></span>
+        <button class="signout-btn" id="signOutBtn">Sign out</button>
+      </div>
+
+      <div class="summary-box">
+        <div class="label">Total Saved</div>
+        <div class="value" id="totalValue">₦0</div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <div class="goal-note" id="goalNote">Set a goal below to track progress.</div>
+      </div>
+
+      <div class="goal-row">
+        <input type="number" id="goalInput" placeholder="Set savings goal (₦)" min="0" />
+        <button id="saveGoalBtn">Save Goal</button>
+      </div>
+
+      <div class="add-form">
+        <input type="number" id="amountInput" placeholder="Amount (₦)" min="0" />
+        <input type="text" id="noteInput" placeholder="Note (e.g. July savings)" />
+        <button class="add-btn" id="addBtn">Add</button>
+      </div>
+
+      <div class="entries" id="entries">
+        <div class="empty-note">No entries yet — add your first one above.</div>
+      </div>
+    </div>
+
+    <footer>Your data is private to your account, stored securely in Firebase.</footer>
+  </div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+  // ---- PASTE YOUR FIREBASE CONFIG HERE ----
+  const firebaseConfig = {
+  apiKey: "AIzaSyB8jd86lynJm1vmF2mzdVY_smAstf_8VpE",
+  authDomain: "project-b93e6619-d8ff-4dda-821.firebaseapp.com",
+  projectId: "project-b93e6619-d8ff-4dda-821",
+  storageBucket: "project-b93e6619-d8ff-4dda-821.firebasestorage.app",
+  messagingSenderId: "250647212890",
+  appId: "1:250647212890:web:70dc7d2498f4b72e28b963"
+};
+  // ------------------------------------------
+
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+  const provider = new firebase.auth.GoogleAuthProvider();
+
+  const authScreen = document.getElementById('authScreen');
+  const appScreen = document.getElementById('appScreen');
+  const signInBtn = document.getElementById('signInBtn');
+  const signOutBtn = document.getElementById('signOutBtn');
+  const errorBox = document.getElementById('errorBox');
+  const userPhoto = document.getElementById('userPhoto');
+  const userName = document.getElementById('userName');
+  const entriesEl = document.getElementById('entries');
+  const totalValue = document.getElementById('totalValue');
+  const progressFill = document.getElementById('progressFill');
+  const goalNote = document.getElementById('goalNote');
+  const goalInput = document.getElementById('goalInput');
+  const saveGoalBtn = document.getElementById('saveGoalBtn');
+  const amountInput = document.getElementById('amountInput');
+  const noteInput = document.getElementById('noteInput');
+  const addBtn = document.getElementById('addBtn');
+
+  let currentUid = null;
+  let currentGoal = 0;
+
+  function fmt(n) { return '₦' + Math.round(n).toLocaleString('en-NG'); }
+
+  signInBtn.addEventListener('click', () => {
+    errorBox.style.display = 'none';
+    auth.signInWithPopup(provider).catch(err => {
+      errorBox.textContent = err.message;
+      errorBox.style.display = 'block';
+    });
+  });
+
+  signOutBtn.addEventListener('click', () => auth.signOut());
+
+  auth.onAuthStateChanged(user => {
+    if (user) {
+      currentUid = user.uid;
+      authScreen.style.display = 'none';
+      appScreen.style.display = 'block';
+      userPhoto.src = user.photoURL || '';
+      userName.textContent = user.displayName || user.email;
+      loadGoal();
+      listenEntries();
+    } else {
+      currentUid = null;
+      authScreen.style.display = 'block';
+      appScreen.style.display = 'none';
+    }
+  });
+
+  function userDoc() { return db.collection('savers').doc(currentUid); }
+  function entriesCol() { return userDoc().collection('entries'); }
+
+  function loadGoal() {
+    userDoc().get().then(doc => {
+      currentGoal = (doc.exists && doc.data().goal) || 0;
+      goalInput.value = currentGoal || '';
+      renderSummary();
+    });
+  }
+
+  saveGoalBtn.addEventListener('click', () => {
+    const val = parseFloat(goalInput.value) || 0;
+    userDoc().set({ goal: val }, { merge: true }).then(() => {
+      currentGoal = val;
+      renderSummary();
+    });
+  });
+
+  addBtn.addEventListener('click', () => {
+    const amount = parseFloat(amountInput.value);
+    if (!amount || amount <= 0) return;
+    const note = noteInput.value.trim();
+    entriesCol().add({
+      amount,
+      note,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    }).then(() => {
+      amountInput.value = '';
+      noteInput.value = '';
+    });
+  });
+
+  let currentTotal = 0;
+
+  function listenEntries() {
+    entriesCol().orderBy('createdAt', 'desc').onSnapshot(snapshot => {
+      entriesEl.innerHTML = '';
+      let total = 0;
+
+      if (snapshot.empty) {
+        entriesEl.innerHTML = '<div class="empty-note">No entries yet — add your first one above.</div>';
+      }
+
+      snapshot.forEach(doc => {
+        const data = doc.data();
+        total += data.amount;
+
+        const date = data.createdAt ? data.createdAt.toDate() : new Date();
+        const dateStr = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+        const row = document.createElement('div');
+        row.className = 'entry';
+        row.innerHTML = `
+          <div class="info">
+            <span class="amount">${fmt(data.amount)}</span>
+            <span class="meta">${dateStr}${data.note ? ' · ' + data.note : ''}</span>
+          </div>
+          <button class="delete-btn" title="Remove">✕</button>
+        `;
+        row.querySelector('.delete-btn').addEventListener('click', () => {
+          if (confirm('Remove this entry?')) {
+            entriesCol().doc(doc.id).delete();
+          }
+        });
+        entriesEl.appendChild(row);
+      });
+
+      currentTotal = total;
+      renderSummary();
+    });
+  }
+
+  function renderSummary() {
+    totalValue.textContent = fmt(currentTotal);
+    if (currentGoal > 0) {
+      const pct = Math.min(100, (currentTotal / currentGoal) * 100);
+      progressFill.style.width = pct.toFixed(1) + '%';
+      goalNote.textContent = `${pct.toFixed(1)}% of your ${fmt(currentGoal)} goal`;
+    } else {
+      progressFill.style.width = '0%';
+      goalNote.textContent = 'Set a goal above to track progress.';
+    }
+  }
+</script>
+</body>
+</html>
